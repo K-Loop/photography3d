@@ -1,8 +1,85 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiX, HiCheck } from 'react-icons/hi';
+import { FiChevronDown } from 'react-icons/fi';
 import { SERVICES_DATA } from '../data/portfolio';
 import { siteConfig } from '../data/siteConfig';
+
+function CustomDropdown({ value, options, onChange }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    const onOutsideClick = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutsideClick);
+    return () => document.removeEventListener('mousedown', onOutsideClick);
+  }, []);
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`flex w-full items-center justify-between border px-3.5 py-2.5 text-left text-sm transition-colors focus:outline-none ${
+          open
+            ? 'border-[#c8a97e] bg-[#141418] text-[#f4efe6]'
+            : 'border-white/15 bg-[#09090b] text-[#f4efe6] hover:border-white/30'
+        }`}
+      >
+        <span className="truncate">{value}</span>
+        <FiChevronDown
+          className={`ml-2 shrink-0 text-[#c8a97e] transition-transform duration-300 ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            role="listbox"
+            initial={{ opacity: 0, y: -6, scaleY: 0.96 }}
+            animate={{ opacity: 1, y: 0, scaleY: 1 }}
+            exit={{ opacity: 0, y: -6, scaleY: 0.96 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute left-0 top-full z-50 mt-1.5 max-h-56 w-full origin-top overflow-y-auto border border-[#c8a97e]/40 bg-[#111114] py-1 shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
+          >
+            {options.map((opt) => {
+              const selected = opt.title === value;
+              return (
+                <li key={opt.id}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onClick={() => {
+                      onChange(opt.title);
+                      setOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm transition-colors ${
+                      selected
+                        ? 'bg-[#c8a97e]/15 text-[#c8a97e]'
+                        : 'text-[#d8d2c7] hover:bg-white/5 hover:text-[#f4efe6]'
+                    }`}
+                  >
+                    <span className="truncate">{opt.title}</span>
+                    {selected && <HiCheck className="shrink-0 text-sm text-[#c8a97e]" />}
+                  </button>
+                </li>
+              );
+            })}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export default function ContactModal({ isOpen, initialService = '', onClose }) {
   const [form, setForm] = useState({
@@ -144,17 +221,11 @@ export default function ContactModal({ isOpen, initialService = '', onClose }) {
                       <label className="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[#a69f93]">
                         Commission Type
                       </label>
-                      <select
+                      <CustomDropdown
                         value={form.service}
-                        onChange={(e) => setForm({ ...form, service: e.target.value })}
-                        className="w-full border border-white/15 bg-[#09090b] px-3.5 py-2.5 text-sm text-[#f4efe6] focus:border-[#c8a97e] focus:outline-none"
-                      >
-                        {SERVICES_DATA.map((s) => (
-                          <option key={s.id} value={s.title}>
-                            {s.title}
-                          </option>
-                        ))}
-                      </select>
+                        options={SERVICES_DATA}
+                        onChange={(val) => setForm({ ...form, service: val })}
+                      />
                     </div>
                     <div>
                       <label className="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[#a69f93]">
