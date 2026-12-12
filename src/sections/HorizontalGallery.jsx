@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PORTFOLIO_WORKS } from '../data/portfolio';
@@ -128,12 +129,16 @@ export default function HorizontalGallery({ onSelectImage }) {
         </div>
       </div>
 
-      {/* Mobile Vertical Exhibition Fallback */}
+      {/* Mobile Vertical Exhibition Fallback with whileInView */}
       <div className="relative z-10 mx-auto mt-10 flex max-w-2xl flex-col gap-10 px-6 pb-20 md:hidden">
-        {exhibitionWorks.map((work) => (
-          <button
+        {exhibitionWorks.map((work, idx) => (
+          <motion.button
             key={work.id}
             type="button"
+            initial={{ opacity: 0, y: 36, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: (idx % 2) * 0.08, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => onSelectImage?.(work)}
             className="text-left focus:outline-none"
           >
@@ -152,7 +157,7 @@ export default function HorizontalGallery({ onSelectImage }) {
                 {work.category}
               </span>
             </div>
-          </button>
+          </motion.button>
         ))}
       </div>
     </section>

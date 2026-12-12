@@ -1,41 +1,12 @@
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import { motion } from 'framer-motion';
 import { FiArrowRight, FiMail, FiMapPin } from 'react-icons/fi';
 import { ABOUT_ASSETS, BACKGROUND_ASSETS } from '../data/assets';
 import { siteConfig } from '../data/siteConfig';
 
 export default function Contact({ onOpenContact }) {
-  const sectionRef = useRef(null);
-  const contentRef = useRef(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (!contentRef.current) return;
-      gsap.fromTo(
-        contentRef.current.children,
-        { opacity: 0, y: 28 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.9,
-          stagger: 0.12,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 75%',
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section
       id="contact"
-      ref={sectionRef}
       className="relative flex min-h-[82vh] items-center overflow-hidden border-t border-white/10 bg-[#09090b] py-28 md:py-36"
     >
       {/* Cinematic Gallery Background */}
@@ -56,7 +27,13 @@ export default function Contact({ onOpenContact }) {
       <div className="studio-vignette pointer-events-none absolute inset-0" />
 
       <div className="relative z-10 mx-auto max-w-5xl px-6 text-center md:px-10">
-        <div ref={contentRef} className="flex flex-col items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.25 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col items-center"
+        >
           <p className="text-[11px] font-medium uppercase tracking-[0.38em] text-[#c8a97e]">
             {siteConfig.contact.availability}
           </p>
@@ -96,7 +73,7 @@ export default function Contact({ onOpenContact }) {
               <span>{siteConfig.contact.location}</span>
             </span>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

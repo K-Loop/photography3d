@@ -1,46 +1,11 @@
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import { motion } from 'framer-motion';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { ABOUT_ASSETS, BACKGROUND_ASSETS } from '../data/assets';
-import { animateParallax } from '../animations/scrollAnimations';
-import ImageReveal from '../components/ImageReveal';
 
 export default function About({ onOpenContact }) {
-  const sectionRef = useRef(null);
-  const portraitWrapRef = useRef(null);
-  const textColRef = useRef(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      animateParallax(portraitWrapRef.current, -42);
-
-      if (textColRef.current) {
-        gsap.fromTo(
-          textColRef.current.children,
-          { opacity: 0, y: 26 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.85,
-            stagger: 0.12,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: textColRef.current,
-              start: 'top 80%',
-              once: true,
-            },
-          }
-        );
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section
       id="about"
-      ref={sectionRef}
       className="relative overflow-hidden border-t border-white/10 bg-[#0b0b0e] py-24 md:py-36"
     >
       <img
@@ -49,6 +14,13 @@ export default function About({ onOpenContact }) {
         aria-hidden="true"
         loading="lazy"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+      />
+      <img
+        src={BACKGROUND_ASSETS.dustCharcoalBg}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-screen"
       />
 
       {/* Subtle Giant Watermark */}
@@ -60,23 +32,41 @@ export default function About({ onOpenContact }) {
       </span>
 
       <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-6 md:grid-cols-12 md:gap-12 md:px-10">
-        {/* Photographer Image */}
-        <div ref={portraitWrapRef} className="relative md:col-span-6">
+        {/* Photographer Image with Framer Motion whileInView */}
+        <motion.div
+          initial={{ opacity: 0, y: 44, scale: 0.96 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: false, amount: 0.22 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="relative md:col-span-6"
+        >
           <div className="relative mx-auto max-w-md md:max-w-none">
-            <ImageReveal
-              src={ABOUT_ASSETS.photographerPortrait}
-              alt="Photographer holding DSLR camera in studio"
-              className="aspect-[4/5] border border-white/10 shadow-[0_30px_70px_rgba(0,0,0,0.85)]"
-            />
+            <div className="overflow-hidden border border-white/10 shadow-[0_30px_70px_rgba(0,0,0,0.85)]">
+              <motion.img
+                src={ABOUT_ASSETS.photographerPortrait}
+                alt="Photographer holding DSLR camera in studio"
+                loading="lazy"
+                decoding="async"
+                whileHover={{ scale: 1.04 }}
+                transition={{ duration: 0.6, ease: 'easeOut' }}
+                className="aspect-[4/5] w-full object-cover"
+              />
+            </div>
             <div className="mt-4 flex items-center justify-between text-[11px] uppercase tracking-[0.25em] text-[#a69f93]">
               <span>Behind the Lens</span>
               <span className="text-[#c8a97e]">Est. 2016 · New York</span>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Editorial Copy */}
-        <div ref={textColRef} className="md:col-span-6 md:pl-8">
+        {/* Editorial Copy with Framer Motion whileInView */}
+        <motion.div
+          initial={{ opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.25 }}
+          transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="md:col-span-6 md:pl-8"
+        >
           <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-[#c8a97e]">
             ABOUT ME
           </p>
@@ -123,7 +113,7 @@ export default function About({ onOpenContact }) {
               <FiArrowUpRight className="text-sm transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
